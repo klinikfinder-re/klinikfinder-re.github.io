@@ -2047,5 +2047,18 @@
   ],
   "research": true,
   "rampe": false
+ },
+ {
+  "rampe": true,
+  "lat": 51.50964,
+  "lon": 7.45464,
+  "name": "Kinderklinik Dortmund Mitte Internistisch",
+  "addr": "Beurhausstraße 40 / 45, 44137 Dortmund",
+  "tel": "",
+  "checked": "",
+  "research": false,
+  "skills": [
+   "Internistische Kinder- und Jugendmedizin"
+  ]
  }
 ]
