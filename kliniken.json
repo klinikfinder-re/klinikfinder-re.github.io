@@ -443,7 +443,7 @@
   ]
  },
  {
-  "name": "St. Johannes Hospital Dortmund",
+  "name": "St. Johannes Hospital Dortmund K4",
   "addr": "Johannesstraße 9-17, 44137 Dortmund",
   "tel": "",
   "checked": "",
@@ -456,22 +456,22 @@
    "Herzkatheter/HKL",
    "Highcare-Intensivmedizin",
    "Gefäßchirurgie",
+   "Cardiac Arrest Center",
+   "Gynäkologie",
+   "Geburtshilfe",
    "Grund-/Regelversorgung",
    "Chirurgie",
    "Innere",
    "Thoraxchirurgie",
-   "Herzchirurgie",
-   "Gynäkologie",
-   "Geburtshilfe",
-   "HNO",
-   "Augenheilkunde",
-   "Nephrologie",
    "Gastroenterologie",
-   "Cardiac Arrest Center"
+   "Nephrologie",
+   "Herzchirurgie",
+   "HNO",
+   "Augenheilkunde"
   ]
  },
  {
-  "name": "Klinikum Dortmund- Klinikzentrum Mitte ZNA",
+  "name": "Klinikum Dortmund- Klinikzentrum Mitte ZNA K1",
   "addr": "Beurhausstraße 40, 44137 Dortmund",
   "tel": "",
   "checked": "2026-12-27",
@@ -486,6 +486,7 @@
    "Herzkatheter/HKL",
    "Highcare-Intensivmedizin",
    "Gefäßchirurgie",
+   "ECPR",
    "Gynäkologie",
    "Geburtshilfe",
    "Perinatalzentrum Level 1",
@@ -493,7 +494,6 @@
    "Grund-/Regelversorgung",
    "Chirurgie",
    "Innere",
-   "ECPR",
    "Herzchirurgie",
    "Augenheilkunde"
   ]
@@ -529,7 +529,7 @@
   "rampe": true,
   "lat": 51.5341882,
   "lon": 7.4535105,
-  "name": "Klinikzentrum Dortmund Nord",
+  "name": "Klinikzentrum Dortmund Nord K5",
   "addr": "Münsterstraße 240, 44145 Dortmund",
   "tel": "",
   "checked": "2026-12-27",
@@ -549,32 +549,32 @@
   ]
  },
  {
-  "name": "Knappschaft Kliniken Dortmund",
+  "name": "Knappschaft Kliniken Dortmund Brackel K9",
   "addr": "Am Knappschaftskrankenhaus 1, 44309 Dortmund",
   "tel": "",
   "checked": "",
   "lat": 51.520261,
   "lon": 7.533309,
   "skills": [
-   "Chirurgie",
-   "Innere",
-   "Kardiologie",
-   "Gastroenterologie",
-   "Pneumologie",
    "Neurologie",
    "Stroke Unit",
-   "Urologie",
-   "Gefäßchirurgie",
-   "Handchirurgie",
+   "Kardiologie",
    "Herzkatheter/HKL",
+   "Highcare-Intensivmedizin",
+   "Gefäßchirurgie",
    "Cardiac Arrest Center",
-   "Highcare-Intensivmedizin"
+   "Chirurgie",
+   "Innere",
+   "Gastroenterologie",
+   "Pneumologie",
+   "Urologie",
+   "Handchirurgie"
   ],
   "research": true,
   "rampe": false
  },
  {
-  "name": "Knappschaft Kliniken Lütgendortmund",
+  "name": "Knappschaft Kliniken Lütgendortmund K20",
   "addr": "Volksgartenstraße 40, 44388 Dortmund",
   "tel": "",
   "checked": "",
@@ -582,43 +582,43 @@
   "lon": 7.329547,
   "skills": [
    "Innere",
+   "Psychiatrie",
    "Gastroenterologie",
-   "Geriatrie",
-   "Psychiatrie"
+   "Geriatrie"
   ],
   "research": true,
   "rampe": false
  },
  {
-  "name": "St.-Josefs-Hospital Dortmund-Hörde",
+  "name": "St.-Josefs-Hospital Dortmund-Hörde K13",
   "addr": "Wilhelm-Schmidt-Straße 4, 44263 Dortmund",
   "tel": "",
   "checked": "",
   "lat": 51.48486,
   "lon": 7.5048,
   "skills": [
-   "Innere",
-   "Chirurgie",
-   "Urologie",
    "Gynäkologie",
    "Geburtshilfe",
+   "Chirurgie",
+   "Innere",
+   "Urologie",
    "HNO"
   ],
   "research": true,
   "rampe": false
  },
  {
-  "name": "Katholisches Krankenhaus Dortmund-West",
+  "name": "Katholisches Krankenhaus Dortmund-West Kirchlinde K22",
   "addr": "Zollernstraße 40, 44379 Dortmund",
   "tel": "",
   "checked": "",
   "lat": 51.523935,
   "lon": 7.367833,
   "skills": [
-   "Innere",
    "Kardiologie",
-   "Gastroenterologie",
-   "Chirurgie"
+   "Chirurgie",
+   "Innere",
+   "Gastroenterologie"
   ],
   "research": true,
   "rampe": false
@@ -637,16 +637,16 @@
   "rampe": false
  },
  {
-  "name": "St.-Elisabeth-Krankenhaus Dortmund-Kurl",
+  "name": "St.-Elisabeth-Krankenhaus Dortmund Aplerbeck K12",
   "addr": "Kurler Straße 130, 44319 Dortmund",
   "tel": "",
   "checked": "",
   "lat": 51.554413,
   "lon": 7.583198,
   "skills": [
+   "Grund-/Regelversorgung",
    "Innere",
-   "Geriatrie",
-   "Grund-/Regelversorgung"
+   "Geriatrie"
   ],
   "research": true,
   "rampe": false
