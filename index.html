@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klinikfinder">
+<title>Klinikfinder Prototyp</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1b2433">
+<style>
+:root{color-scheme:dark;--bg:#1b2433;--card:#273348;--text:#f1f5fb;--line:#64748f;--accent:#8ab4ff;--on:#0f1622;--warn:#d7f20c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{border-bottom:8px solid var(--warn);padding:14px 16px}
+h1{margin:0;font-size:1.4rem}
+main{max-width:640px;margin:auto;padding:12px}
+section,details,article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2,summary{font-size:1.1rem;font-weight:700;margin:0 0 8px}
+input,button,textarea,.btn{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
+input:not([type=checkbox]),textarea{width:100%;margin:4px 0 8px}
+button,.btn{cursor:pointer;display:inline-block;text-decoration:none;margin:0 6px 6px 0}
+.main,.chip[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button,.btn{min-height:48px}
+.chip{text-align:left}
+h3{font-size:.95rem;margin:10px 0 6px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:44px}
+label.opt input{width:22px;height:22px;flex:none}
+#go{width:100%;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.head h2{margin:0}
+dialog{width:100%;max-width:700px;height:100%;max-height:100%;margin:auto;border:0;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--bg);color:var(--text)}
+#close{width:100%;font-weight:700}
+dialog h2{font-size:1.5rem;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:4px;text-underline-offset:6px}
+dialog article{border:0;border-top:6px solid var(--warn);border-radius:0;margin:0 0 24px;padding:14px}
+
+button,.btn{min-height:60px;border-width:2px;border-radius:4px;font-weight:700;padding:12px 16px}
+#close,#cfgclose,#lkclose{width:100%;background:#c62828;border-color:#ff8a80;color:#fff;font-size:1.05rem;min-height:48px;padding:8px}
+#close b,#cfgclose b,#lkclose b{font-size:1.5rem;font-weight:900;margin-right:10px;vertical-align:-3px}
+.call{background:#17702f;border-color:#4ade80;color:#fff;font-size:1rem;min-height:52px;padding:10px 8px;width:50%;min-width:190px;margin:0}
+.call svg{width:34px;height:34px;vertical-align:-9px;margin-right:8px;fill:#fff}
+dialog article{border-top-width:3px;font-size:.95rem}
+dialog h2{font-size:1.2rem;font-weight:700;text-decoration-thickness:2px;text-underline-offset:4px}
+dialog .time{font-size:1.6rem}
+dialog .time small{font-size:.75rem;font-weight:400;opacity:.8}
+dialog .tag{font-size:.8rem;font-weight:400;opacity:.85}
+dialog .tag.hit{opacity:1;font-weight:700}
+dialog article .btn{min-height:46px;font-size:.95rem;font-weight:400;border-width:1px;padding:10px 8px}
+dialog article .main{background:transparent;color:var(--text);border-color:var(--line)}
+dialog article .call{background:transparent;color:var(--text);border-color:#4ade80}
+dialog article .call svg{width:22px;height:22px;vertical-align:-5px;fill:#4ade80}
+.time{white-space:nowrap;line-height:1.1;text-align:right}
+.time small{display:block;font-size:.8rem}
+.spec{margin:10px 0}
+.tools{display:flex;gap:8px}
+#lksearch{width:100%;box-sizing:border-box;margin-top:12px}
+.lkitem{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0 0 8px;text-align:left}
+.lkitem i{font-style:normal;font-size:1.6rem;opacity:.7}
+#news{height:fit-content;max-width:min(520px,calc(100% - 24px));border:2px solid var(--accent);border-radius:10px;padding:16px}
+#news::backdrop{background:rgba(0,0,0,.65)}
+#news li{margin:0 0 8px}
+#newstitle:focus{outline:none}
+#newsok{width:100%;margin:0}
+#lkd{max-width:100%;padding-top:0}
+#lkd>div{max-width:640px;margin:auto}
+.lkdhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line)}
+.lkdhead h2{margin:0;font-size:1.3rem}
+#lkdclose{flex:none;width:52px;min-height:52px;margin:0;padding:0;font-size:1.6rem;background:#c62828;border-color:#ff8a80;color:#fff}
+#lkd section{padding:12px;margin:12px 0 0}
+#lkd section h3{margin:0 0 8px;font-size:1.05rem}
+#lkd h4{margin:10px 0 0;font-size:.85rem;opacity:.8}
+#lkd .tags{margin:6px 0 0}
+#lkd .tags .tag{font-size:.95rem;opacity:1;padding:5px 10px}
+#lkd section p{margin:6px 0}
+#lkd .warn{margin-top:10px}
+.fsarea{margin:10px 0 0;opacity:.8}
+.fsaddr{font-size:1.1rem;font-weight:700}
+#lkd .nav .btn{display:flex;align-items:center;justify-content:center}
+#lkd button.wide,#lkd .call{width:100%;margin:8px 0 0}
+.lknav{margin:12px 0 0;font-weight:700}
+a.navgo{min-height:60px;justify-content:center;text-decoration:none;cursor:pointer}
+.navgo small{display:block;font-size:.8rem;font-weight:400}
+[hidden]{display:none!important}
+#saved:not(:empty){padding:12px;border:2px solid #3fb96a;border-radius:6px;font-weight:700}
+.area{font-size:1.05rem;margin:18px 0 8px;padding-bottom:4px;border-bottom:3px solid var(--warn)}
+.klrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.klrow p{flex:1;min-width:160px}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;font-weight:400}
+.entry b{display:block}
+.entry small{display:block;opacity:.8}
+.entry .due{flex:none;font-size:.8rem;font-weight:700;background:var(--warn);color:#14213d;border-radius:4px;padding:2px 8px}
+.entry .go{flex:none;font-size:1.6rem;opacity:.7}
+.wide{width:100%}
+#rv h3{display:flex;align-items:center;gap:8px;font-size:1.05rem;margin:0 0 10px}
+#rv h3 small{margin-left:auto;font-weight:400}
+#rv h4{margin:12px 0 6px;font-size:.9rem;opacity:.8}
+.step{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on);font-size:.95rem}
+.field{display:block;font-size:.85rem;font-weight:700}
+.field input{font-size:1rem;font-weight:400}
+.hint{margin:0;font-size:.85rem;opacity:.8}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative;cursor:pointer}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill span{display:flex;align-items:center;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:22px}
+.pill input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.pill input:checked+span::before{content:"✓";margin-right:6px}
+.pill input:focus-visible+span{outline:3px solid var(--warn);outline-offset:2px}
+.danger{color:var(--text);border-color:#ff8a80}
+.bar{position:sticky;bottom:-12px;background:var(--bg);border-top:1px solid var(--line);margin:0 -12px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar>div{display:flex;gap:8px}
+.bar button{flex:1;margin:0;padding:8px}
+.bar p{margin:0;font-weight:700}
+.bar p:not(:empty){margin-bottom:8px;border-left:4px solid var(--warn);padding-left:8px}
+.spin{display:inline-block;width:20px;height:20px;margin-right:10px;vertical-align:-4px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.warn{font-weight:700;border-left:4px solid var(--warn);padding-left:8px}
+#rampe{width:100%}
+:root[data-theme=light]{color-scheme:light;--bg:#dde3ec;--card:#f6f8fb;--text:#14213d;--line:#8795ab;--accent:#1746a2;--on:#fff}
+:root[data-theme=light] dialog article .call{border-color:#17702f}
+:root[data-theme=light] dialog article .call svg{fill:#17702f}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#opencfg,#openlk{width:52px;min-height:52px;margin:0;padding:0;flex:none;display:grid;place-items:center}
+#opencfg svg,#openlk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme[aria-pressed=true],.size[aria-pressed=true],.maps[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.cfg{display:flex;align-items:center;gap:10px;margin:0;min-height:32px;cursor:pointer}
+.cfg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{border:1px solid var(--line);border-radius:2px;padding:2px 8px;font-size:.85rem}
+.tag.hit{background:var(--warn);border-color:var(--warn);color:#14213d;font-weight:700}
+.call,.nav .btn{text-align:center;margin:0}
+.call{display:block;margin-bottom:8px;font-weight:700}
+.navbox{border:2px solid var(--accent);border-radius:4px;margin-top:12px;overflow:hidden}
+.navtitle{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;background:var(--accent);color:var(--on);font-weight:700;font-size:1.05rem}
+.navtitle svg{width:26px;height:26px;flex:none;fill:currentColor}
+.navbox .nav{padding:8px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#more{width:100%}
+.time{font-size:2rem;font-weight:700}
+/* Kopfbereich und ruhigeres Design */
+header{border-bottom-width:4px;background:var(--card);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand>div{min-width:0}
+.mark{width:30px;height:30px;flex:none;fill:var(--accent)}
+h1{font-size:clamp(1.35rem,7vw,1.9rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1 span{color:var(--accent)}
+.proto{margin:2px 0 0;font-size:.75rem;opacity:.75}
+main{padding-top:16px}
+section,details,article{border-radius:14px}
+main>section{padding:16px;margin-bottom:16px}
+input,textarea{border-radius:10px}
+button,.btn{border-radius:10px}
+dialog article{border-radius:0}
+.num{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num span{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-size:.95rem}
+#chips h3{margin:16px 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+#chips .chip{border-radius:999px;min-height:52px;padding:10px 18px}
+#go{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.syn[hidden]{display:none}
+.syn{display:block;width:100%;text-align:left;margin:8px 0 0}
+.syn small{display:block;font-weight:400;opacity:.8}
+.synhead{border-left:6px solid var(--accent);padding:4px 0 4px 10px}
+.alert{background:#ffd400;color:#111;border:4px solid #c62828;border-radius:10px;padding:12px;font-weight:700}
+.alert button{width:100%;margin:10px 0 0;background:#c62828;color:#fff;border-color:#c62828}
+.altblock{border:4px solid #c62828;border-radius:14px;padding:8px;margin:16px 0}
+.altblock>h2,.altflag{background:#c62828;color:#fff;border-radius:8px;padding:8px 10px;margin:0 0 8px;font-weight:800}
+.search{position:relative;margin-bottom:12px}
+.search svg{position:absolute;left:12px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
+.search input{width:100%;box-sizing:border-box;padding-left:42px;margin:0}
+#special{padding:0;border:2px solid var(--accent);overflow:hidden}
+#special summary{margin:0;padding:3px 12px;font-size:1rem;line-height:1.3;background:var(--accent);color:var(--on);cursor:pointer}
+#special .syn{margin:8px 10px;width:calc(100% - 20px)}
+#depthead{margin:14px 0 6px;font-size:1.25rem;color:var(--accent);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+#birth{height:fit-content;max-width:min(520px,calc(100% - 24px));border:3px solid var(--accent);border-radius:14px;padding:16px}
+#birth li{margin:6px 0;font-weight:700}
+#birth button{display:block;width:100%;margin-top:10px}
+#birth small{display:block;font-weight:400}
+#needloc{background:#ffd400;color:#111;border-radius:8px;padding:10px 12px;margin:0 0 10px;font-weight:700}
+section.missing{border:3px solid #ffd400}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+<div><h1>Klinik<span>Finder</span></h1><p class="proto">Prototyp · nicht für den Einsatz</p></div></div>
+<div class="tools"><button id="openlk" aria-label="Kliniken nachschlagen" title="Kliniken nachschlagen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+<button id="opencfg" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+<main>
+<section>
+<h2 class="num"><span>1</span>Wo bist du?</h2>
+<p id="needloc" role="alert" hidden></p>
+<input id="street" placeholder="Adresse: Straße Hausnummer, Ort">
+<button id="geo">Adresse suchen</button>
+<p id="found" role="status"></p>
+<input id="start" placeholder="Breite, Länge (z. B. 51.0000, 7.0000)">
+<button id="gps">Meinen Standort verwenden</button>
+<p id="here" role="status"></p>
+</section>
+<section>
+<h2 class="num"><span>2</span>Was braucht der Patient?</h2>
+<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="find" type="search" placeholder="Abteilung oder Krankheitsbild" aria-label="Kategorie oder Krankheitsbild suchen"></div>
+<details id="special">
+<summary>Spezielle Krankheitsbilder</summary>
+<button type="button" class="syn" data-y="poly" data-words="trauma schwerverletzt ÜTZ"><b>Polytrauma</b><small>sucht: ÜTZ. Über 30 min werden nähere RTZ gezeigt.</small></button>
+<button type="button" class="syn" data-y="aorta" data-words="aorta dissektion aneurysma"><b>Aortensyndrom</b><small>sucht: Herzchirurgie, Gefäßchirurgie, Herzkatheter</small></button>
+<button type="button" class="syn" data-y="arrest" data-words="reanimation rosc cac herzstillstand kreislaufstillstand"><b>Nicht traumatischer Herz-Kreislaufstillstand</b><small>sucht: Cardiac Arrest Center</small></button>
+<button type="button" class="syn" data-y="birth" data-words="geburt schwangerschaft wehen ssw entbindung perinatalzentrum"><b>Schwangerschaftsnotfall/Geburt</b><small>mit kurzer Abfrage zum Perinatalzentrum</small></button>
+</details>
+<h3 id="depthead">Fachabteilungen</h3>
+<div id="chips"></div>
+<button id="reset" type="button" hidden>✕ Auswahl zurücksetzen</button>
+<button class="main" id="go">3 schnellste Kliniken</button>
+<button id="go5">Erweitert: bis zu 5</button>
+<div id="status" role="status"></div>
+</section>
+<dialog id="results" aria-label="Gefundene Kliniken"></dialog>
+<dialog id="birth" aria-labelledby="birthhead">
+<h2 id="birthhead">Trifft etwas davon zu?</h2>
+<ul>
+<li>Patientin unter 29+0 SSW</li>
+<li>Mehrlinge</li>
+<li>Schwere Fehlbildung des Kindes</li>
+<li>Schwere Erkrankung oder Verletzung der Mutter</li>
+</ul>
+<button type="button" class="main" id="birthyes">Ja, mindestens eins<small>Perinatalzentrum Level 1</small></button>
+<button type="button" id="birthno">Nein, nichts davon<small>Gynäkologie und Geburtshilfe</small></button>
+<button type="button" id="birthx">✕ Abbrechen</button>
+</dialog>
+
+</main>
+<dialog id="lk" aria-label="Kliniken nachschlagen">
+<button id="lkclose"><b>✕</b>Schließen</button>
+<input id="lksearch" type="search" placeholder="Klinik, Ort oder Fachabteilung">
+<p id="lkcount" role="status"></p>
+<div id="lklist"></div>
+</dialog>
+<dialog id="lkd" aria-labelledby="lkdname">
+<div><div class="lkdhead"><h2 id="lkdname" tabindex="-1" autofocus></h2><button type="button" id="lkdclose" aria-label="Schließen">✕</button></div>
+<div id="lkdbody"></div></div>
+</dialog>
+<dialog id="news" aria-labelledby="newstitle">
+<h2 id="newstitle" tabindex="-1" autofocus>Neu in dieser Version</h2>
+<ul id="newslist"></ul>
+<button type="button" class="main" id="newsok">Verstanden</button>
+</dialog>
+<dialog id="rv" aria-labelledby="rvname">
+<p id="rvpos" role="status"></p>
+<h2 id="rvname" tabindex="-1" autofocus></h2>
+<div id="rvform">
+<section>
+<h3><span class="step">1</span>Klinik</h3>
+<label class="field">Name<input id="name"></label>
+<label class="field">Adresse<input id="addr" placeholder="Straße Hausnummer, PLZ Ort"></label>
+<label class="field">Nummer Notfallkoordinator<input id="tel" type="tel" placeholder="optional"></label>
+</section>
+<section>
+<h3><span class="step">2</span>Liegendanfahrt</h3>
+<button type="button" class="wide" id="rampe">Ich stehe an der Liegendanfahrt</button>
+<p id="rampemsg" role="status"></p>
+<label class="field">Koordinaten (Breite, Länge)<input id="pos" placeholder="51.0000, 7.0000"></label>
+</section>
+<section>
+<h3><span class="step">3</span>Fachabteilungen <small id="selcount"></small></h3>
+<p class="hint">Antippen zum Auswählen.</p>
+<div id="boxes"></div>
+<label class="field">Weitere Kompetenzen<input id="skills" placeholder="optional, mit Komma getrennt"></label>
+</section>
+<section id="checksec">
+<h3><span class="step">4</span>Prüfung</h3>
+<p id="checkstate"></p>
+<label class="opt"><input type="checkbox" id="verified">Ich habe die Angaben heute geprüft</label>
+</section>
+<button type="button" class="danger wide" id="del">Klinik löschen</button>
+</div>
+<p id="rvdone" hidden></p>
+<div class="bar">
+<p id="rvmsg" role="alert"></p>
+<div><button type="button" id="rvclose">Abbrechen</button><button type="button" id="rvskip">Überspringen</button><button type="button" class="main" id="rvnext">Speichern</button></div>
+</div>
+</dialog>
+<dialog id="cfg" aria-label="Einstellungen">
+<button id="cfgclose"><b>✕</b>Schließen</button>
+<section>
+<h3>Darstellung</h3>
+<button class="theme" data-t="dark">Dunkel</button><button class="theme" data-t="light">Hell</button>
+<h3>Schriftgröße</h3>
+<button class="size" data-z="0.85">Klein</button><button class="size" data-z="1">Normal</button><button class="size" data-z="1.2">Groß</button>
+<h3>Navigation mit</h3>
+<button class="maps" data-m="both">Beide</button><button class="maps" data-m="apple">Apple Karten</button><button class="maps" data-m="google">Google Maps</button>
+</section>
+<section id="settings">
+<h3>Verwaltung (nur für Berechtigte)</h3>
+<form id="login">
+<input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="Passwort">
+<button class="main">Entsperren</button>
+<p id="pwmsg" role="alert"></p>
+</form>
+</section>
+<div id="admin" hidden>
+<button id="lock">Verwaltung sperren</button>
+<details><summary>Passwort ändern</summary>
+<form id="pwform">
+<input id="pwold" type="password" autocomplete="off" placeholder="Bisheriges Passwort">
+<input id="pwnew" type="password" autocomplete="off" placeholder="Neues Passwort (mindestens 4 Zeichen)">
+<input id="pwrep" type="password" autocomplete="off" placeholder="Neues Passwort wiederholen">
+<button class="main">Passwort speichern</button>
+<p id="pwinfo" role="status">Gilt nur auf diesem Gerät.</p>
+</form>
+</details>
+<p id="adminmsg" role="alert"></p>
+<details open>
+<summary>Kliniken verwalten</summary>
+<button type="button" class="main wide" id="newk">+ Neue Klinik anlegen</button>
+<p id="saved" role="status"></p>
+<input id="klsearch" type="search" placeholder="Klinik suchen: Name, Ort oder Fachabteilung">
+<div class="klrow"><p id="klcount" role="status"></p><button type="button" id="rvopen" hidden>Kliniken prüfen</button></div>
+<div id="list"></div>
+</details>
+
+<details>
+<summary>Sondersignal-Faktoren</summary>
+Anteil der normalen Fahrzeit (1 = kein Vorteil, 0.7 = 30 % schneller)
+<label>Innerorts<input id="fi" type="number" step="0.05" min="0.3" max="1" value="0.7"></label>
+<label>Landstraße<input id="fl" type="number" step="0.05" min="0.3" max="1" value="0.85"></label>
+<label>Autobahn<input id="fa" type="number" step="0.05" min="0.3" max="1" value="1"></label>
+</details>
+
+<details>
+<summary>Daten sichern oder laden</summary>
+<textarea id="json" rows="5"></textarea>
+<p>Zentrale Liste für alle Geräte: Datei herunterladen und zusammen mit index.html neu hochladen. Jeder mit dem Link kann sie lesen.</p>
+<label class="opt"><input type="checkbox" id="withtel">Telefonnummern mit veröffentlichen</label>
+<button id="pub">kliniken.json herunterladen</button>
+<button id="pull">Zentrale Liste übernehmen (ersetzt eigene Änderungen)</button>
+<p id="central"></p>
+<button id="exp">Kliniken als Text anzeigen</button>
+<button id="imp">Text übernehmen (ersetzt Liste)</button>
+</details>
+</div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let clinics=[],edit=null;const sel=new Set();
+try{clinics=JSON.parse(localStorage.getItem('kliniken'))||[]}catch(e){}
+const SEED=[{"name": "Bergmannsheil GE", "addr": "Schernerweg 4, 45894 Gelsenkirchen", "tel": "", "checked": "", "lat": 51.571252, "lon": 7.05859, "skills": ["ÜTZ", "RTZ", "Neurochirurgie", "Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Grund-/Regelversorgung", "Chirurgie", "Innere", "ECPR", "Thoraxchirurgie", "Gastroenterologie", "Pneumologie", "Verbrennungszentrum", "Druckkammer", "HNO", "Handchirurgie"], "research": true, "rampe": true}, {"name": "St. Vincenz Datteln K21", "addr": "Rottstraße 11, 45711 Datteln", "tel": "", "checked": "", "lat": 51.652465, "lon": 7.344243, "skills": ["Herzkatheter/HKL", "Gynäkologie", "Geburtshilfe", "Perinatalzentrum Level 1", "Grund-/Regelversorgung", "Urologie", "Kardiologie", "Chirurgie", "Innere", "Gastroenterologie"], "research": true}, {"name": "EVK Castrop-Rauxel K11", "addr": "Grutholzallee 21, 44577 Castrop-Rauxel", "tel": "", "lat": 51.567917, "lon": 7.317578, "skills": ["Neurologie", "Stroke Unit", "Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Gynäkologie", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Psychiatrie", "Geriatrie"], "research": false, "checked": "2026-12-27"}, {"name": "St. Barbara-Hospital Gladbeck K41", "addr": "Barbarastraße 1, 45964 Gladbeck", "tel": "", "checked": "", "lat": 51.575202, "lon": 6.986282, "skills": ["Neurologie", "Stroke Unit", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Urologie", "Kardiologie", "Gefäßchirurgie", "Cardiac Arrest Center"], "research": true}, {"name": "Elisabeth-Hospital Herten K61", "addr": "Im Schloßpark 12, 45699 Herten", "tel": "", "checked": "", "lat": 51.593003, "lon": 7.124685, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere"], "research": true}, {"name": "Knappschaftskliniken Recklinghausen KK2", "addr": "Dorstener Straße 151, 45657 Recklinghausen", "tel": "", "checked": "2026-12-27", "lat": 51.619155, "lon": 7.174365, "skills": ["ÜTZ", "Neurochirurgie", "Neurologie", "Stroke Unit", "Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Gefäßchirurgie", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Gastroenterologie", "MKG-Chirurgie", "Cardiac Arrest Center"], "research": false}, {"name": "Klinik am Park Lünen Brambauer Knappschaftskliniken", "addr": "Brechtener straße 59, 44536 Lünen", "tel": "", "checked": "", "lat": 51.589614, "lon": 7.4416, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere", "Kardiologie", "Pneumologie", "Gastroenterologie", "Thoraxchirurgie", "HNO"], "research": true}, {"name": "St. Elisabeth KH Dorsten K31", "addr": "Pfarrer-Wilhelm-Schmitz-Straße 1, 46282 Dorsten", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.6566941, "lon": 6.9563896, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere", "Kardiologie", "Herzkatheter/HKL", "Gynäkologie", "Geburtshilfe", "Gefäßchirurgie", "Gastroenterologie", "Pneumologie", "Geriatrie"]}, {"name": "St. Sixtus-Hospital Haltern am See K51", "addr": "Gartenstraße 2, 45721 Haltern am See", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.7455348, "lon": 7.1942117, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere", "Kardiologie", "Pneumologie", "Gastroenterologie", "Geriatrie"]}, {"name": "Marien-Hospital Marl K71", "addr": "Hervester Straße 57, 45768 Marl", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.6523795, "lon": 7.0839609, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere", "Kardiologie", "Herzkatheter/HKL", "Urologie", "Nephrologie", "Gastroenterologie"]}, {"name": "Paracelsus-Klinik Marl K72", "addr": "Lipper Weg 11, 45770 Marl", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.6620448, "lon": 7.1241778, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere", "Neurologie", "Stroke Unit", "Kardiologie", "Gynäkologie", "Geburtshilfe", "Internistische Kinder- und Jugendmedizin", "Pneumologie", "Gastroenterologie", "Geriatrie", "Handchirurgie"]}, {"name": "Prosper-Hospital Recklinghausen", "addr": "Mühlenstraße 27, 45659 Recklinghausen", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.6063388, "lon": 7.1923347, "skills": ["Grund-/Regelversorgung", "Chirurgie", "Innere", "HNO", "Gynäkologie", "Geburtshilfe", "Urologie", "Kardiologie", "Herzkatheter/HKL", "Gefäßchirurgie", "Thoraxchirurgie", "Gastroenterologie", "Pneumologie", "Nephrologie", "Geriatrie", "Handchirurgie"]}, {"name": "Elisabeth Krankenhaus Recklinghausen (Süd)", "addr": "Röntgenstraße 10, 45661 Recklinghausen", "tel": "", "checked": "2026-12-27", "research": false, "rampe": true, "lat": 51.5681828, "lon": 7.2072093, "skills": ["Kardiologie", "Herzkatheter/HKL", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Geriatrie", "Cardiac Arrest Center"]}, {"name": "St. Laurentius-Stift Waltrop K91", "addr": "Hochstraße 20, 45731 Waltrop", "tel": "", "checked": "", "research": false, "rampe": true, "lat": 51.6207775, "lon": 7.3873892, "skills": ["Psychiatrie", "Geriatrie"]}, {"name": "Vestische Kinder- und Jugendklinik Datteln", "addr": "Dr.-Friedrich-Steiner-Straße 5, 45711 Datteln", "tel": "", "checked": "2026-12-27", "research": false, "rampe": true, "lat": 51.642388, "lon": 7.33796, "skills": ["Internistische Kinder- und Jugendmedizin", "Kinder- und Jugendpsychiatrie"]}, {"name": "LWL-Klinik Herten", "addr": "Im Schloßpark 20, 45699 Herten", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.5918093, "lon": 7.1272946, "skills": ["Psychiatrie"]}, {"name": "LWL-Klinik Marl-Sinsen (Kinder und Jugendpsychiatrie)", "addr": "Halterner Straße 525, 45770 Haltern am See", "tel": "", "checked": "", "research": false, "rampe": true, "lat": 51.700558, "lon": 7.190114, "skills": ["Kinder- und Jugendpsychiatrie"]}, {"name": "St. Marien Hospital Lünen", "addr": "Altstadtstraße 23, 44534 Lünen", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.619803, "lon": 7.518215, "skills": ["Neurochirurgie", "Neurologie", "Stroke Unit", "Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Grund-/Regelversorgung", "Chirurgie", "Innere", "ECPR", "RTZ", "Gefäßchirurgie", "Gynäkologie", "Geburtshilfe", "Thoraxchirurgie", "Gastroenterologie", "Pneumologie", "Geriatrie", "Cardiac Arrest Center"]}, {"name": "Sankt Marien-Hospital Buer Gelsenkirchen", "addr": "Mühlenstraße 5–9, 45894 Gelsenkirchen", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.581086, "lon": 7.048335, "skills": ["Grund-/Regelversorgung", "Innere", "Chirurgie", "Gefäßchirurgie", "Gynäkologie", "Geburtshilfe", "Geriatrie"]}, {"name": "Marienhospital Gelsenkirchen Ückendorf (MHG)", "addr": "Virchowstraße 135, 45886 Gelsenkirchen", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.496906, "lon": 7.100229, "skills": ["Kardiologie", "Kinderchirurgie", "Internistische Kinder- und Jugendmedizin", "Gynäkologie", "Geburtshilfe", "Perinatalzentrum Level 1", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Urologie", "Gefäßchirurgie", "Thoraxchirurgie", "HNO", "Pneumologie", "Gastroenterologie"]}, {"name": "EVK Gelsenkirchen", "addr": "Munckelstraße 27, 45879 Gelsenkirchen", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.510172, "lon": 7.088608, "skills": ["Neurologie", "Stroke Unit", "Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Psychiatrie", "Gefäßchirurgie", "Gynäkologie", "Geriatrie", "Augenheilkunde", "Gastroenterologie"]}, {"name": "St. Johannes Hospital Dortmund", "addr": "Johannesstraße 9-17, 44137 Dortmund", "tel": "", "checked": "", "research": true, "rampe": true, "lat": 51.512417, "lon": 7.456575, "skills": ["Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Gefäßchirurgie", "Grund-/Regelversorgung", "Chirurgie", "Innere", "Thoraxchirurgie", "Herzchirurgie", "Gynäkologie", "Geburtshilfe", "HNO", "Augenheilkunde", "Nephrologie", "Gastroenterologie", "Cardiac Arrest Center"]}, {"name": "Klinikum Dortmund- Klinikzentrum Mitte ZNA", "addr": "Beurhausstraße 40, 44137 Dortmund", "tel": "", "checked": "2026-12-27", "research": false, "rampe": true, "lat": 51.507199, "lon": 7.457758, "skills": ["Neurologie", "Stroke Unit", "Kardiologie", "Herzkatheter/HKL", "Highcare-Intensivmedizin", "Gefäßchirurgie", "Gynäkologie", "Geburtshilfe", "Perinatalzentrum Level 1", "Maximalversorger", "Grund-/Regelversorgung", "Chirurgie", "Innere", "ECPR", "Herzchirurgie", "Augenheilkunde"]}, {"rampe": true, "lat": 51.50928, "lon": 7.45611, "name": "Kinderchirurgie DO Mitte", "addr": "Beurhausstraße 40, 44137 Dortmund", "tel": "", "checked": "2026-12-27", "research": false, "skills": ["Kinderchirurgie"]}, {"rampe": true, "lat": 51.570689, "lon": 7.063612, "name": "Bergmannsheil Gelsenkirchen Kinderklinik", "addr": "Schernerweg 4, 45894 Gelsenkirchen", "tel": "", "checked": "2026-12-27", "research": false, "skills": ["Kinderchirurgie", "Internistische Kinder- und Jugendmedizin"]}, {"rampe": true, "lat": 51.5341882, "lon": 7.4535105, "name": "Klinikzentrum Dortmund Nord", "addr": "Münsterstraße 240, 44145 Dortmund", "tel": "", "checked": "2026-12-27", "research": false, "skills": ["ÜTZ", "Neurochirurgie", "Highcare-Intensivmedizin", "Maximalversorger", "Chirurgie", "Innere", "Pneumologie", "MKG-Chirurgie", "Urologie", "Verbrennungszentrum", "Handchirurgie"]}];
+if(!clinics.length)clinics=SEED;
+// neue Kliniken einmalig zu einer schon gespeicherten Liste hinzufügen
+
+function parse(s){
+  const m=s.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
+  return m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180?{lat:+m[1],lon:+m[2]}:null;
+}
+function store(dirty=true){
+  try{dirty?localStorage.setItem('geaendert','1'):localStorage.removeItem('geaendert')}catch(e){}
+  try{localStorage.setItem('kliniken',JSON.stringify(clinics))}catch(e){$('adminmsg').textContent='Speichern nicht möglich. Bitte als Text sichern.'}
+  render();
+}
+const GROUPS={
+'Trauma und Neuro':['ÜTZ','RTZ','Neurochirurgie','Neurologie','Stroke Unit'],
+'Herz und Intensiv':['Kardiologie','Herzkatheter/HKL','Highcare-Intensivmedizin','Gefäßchirurgie','Cardiac Arrest Center','ECPR'],
+'Kinder':['Kinderchirurgie','Internistische Kinder- und Jugendmedizin'],
+'Gynäkologie und Geburt':['Gynäkologie','Geburtshilfe','Perinatalzentrum Level 1'],
+'Basis':['Maximalversorger','Grund-/Regelversorgung','Chirurgie','Innere'],
+'Spezielles':['Psychiatrie','Kinder- und Jugendpsychiatrie','Thoraxchirurgie','Gastroenterologie','Pneumologie','Nephrologie','Geriatrie','Herzchirurgie','MKG-Chirurgie','Urologie','Verbrennungszentrum','Druckkammer','HNO','Augenheilkunde','Handchirurgie']};
+clinics.forEach(c=>c.skills=c.skills.filter(k=>k!=='Perinataler Schwerpunkt (Level 3)'));
+const fold=(g,html,open)=>g==='Spezielles'?`<details class="spec"${open?' open':''}><summary>${g}</summary>${html}</details>`:`<h3>${g}</h3>${html}`;
+const KNOWN=Object.values(GROUPS).flat();
+const P=['Perinatalzentrum Level 1','Geburtshilfe'];
+// Eine höhere Stufe erfüllt auch die Suche nach einer niedrigeren
+const covers=(k,w)=>k===w||[P,['ÜTZ','RTZ'],['Maximalversorger','Grund-/Regelversorgung']].some(l=>l.includes(k)&&l.indexOf(k)<l.indexOf(w));
+const has=(c,s)=>c.skills.some(k=>covers(k,s));
+const lab=s=>({'ÜTZ':'ÜTZ (überregionales Traumazentrum)',RTZ:'RTZ (regionales Traumazentrum)',ECPR:'ECPR/ECLS'}[s]||s);
+function ready(){
+  $('reset').hidden=!sel.size;
+  for(const [id,text] of [['go','3 schnellste Kliniken'],['go5','Erweitert: bis zu 5']]){
+    $(id).disabled=!sel.size;
+    $(id).textContent=sel.size?text:(id==='go'?'Bitte Fachabteilung wählen':text);
+  }
+  // Ohne Standort sagt der Knopf selbst, was fehlt
+  const has_loc=!!parse($('start').value);
+  if(sel.size&&!has_loc)$('go').textContent='📍 Erst Standort angeben';
+  if(has_loc)located();
+}
+function located(){$('needloc').hidden=true;$('needloc').closest('section').classList.remove('missing')}
+function askLocation(){
+  const p=$('needloc');
+  p.textContent=$('street').value.trim()?'Fast fertig: Tippe noch auf „Adresse suchen“.':'Bitte zuerst deinen Standort angeben: Adresse suchen oder „Meinen Standort verwenden“.';
+  p.hidden=false;p.closest('section').classList.add('missing');
+  p.closest('section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function syns(){
+  // Die Suche filtert auch die Krankheitsbilder und klappt Treffer auf
+  const q=$('find').value.trim().toLowerCase();let n=0;
+  document.querySelectorAll('.syn').forEach(b=>{const hit=!q||('spezielle krankheitsbilder '+b.textContent+' '+b.dataset.words).toLowerCase().includes(q);b.hidden=!hit;if(hit)n++});
+  $('special').hidden=!n;
+  if(q&&n){if(!$('special').open){$('special').open=true;$('special').dataset.auto='1'}}
+  else if($('special').dataset.auto){$('special').open=false;delete $('special').dataset.auto}
+  return q&&n;
+}
+function chips(){
+  ready();
+  const q=$('find').value.trim().toLowerCase(),own=[...new Set(clinics.flatMap(c=>c.skills))].filter(s=>!KNOWN.includes(s));
+  const was=!!document.querySelector('#chips .spec[open]');
+  $('chips').innerHTML=Object.entries({...GROUPS,Eigene:own}).map(([g,l])=>{
+    // Spezielles erscheint erst, wenn mindestens eine Klinik den Punkt hat (in der Verwaltung bleibt alles wählbar)
+    const m=l.filter(s=>(g!=='Spezielles'||clinics.some(c=>has(c,s)))&&((g+' '+lab(s)).toLowerCase().includes(q)||sel.has(s)));
+    return m.length?fold(g,m.map(s=>`<button class="chip" aria-pressed="${sel.has(s)}" data-s="${esc(s)}">${esc(lab(s))}</button>`).join(''),was||q||m.some(s=>sel.has(s))):'';
+  }).join('');
+  $('depthead').hidden=!$('chips').innerHTML;
+  if(!syns()&&!$('chips').innerHTML)$('chips').innerHTML='<p>Keine passende Kategorie.</p>';
+}
+$('find').oninput=chips;
+$('boxes').innerHTML=Object.entries(GROUPS).map(([g,l])=>`<h4>${g}</h4><div class="pills">`+l.map(s=>`<label class="pill"><input type="checkbox" value="${esc(s)}"><span>${esc(lab(s))}</span></label>`).join('')+'</div>').join('');
+const boxes=()=>[...document.querySelectorAll('#boxes input')];
+const KREISE={'Kreis Recklinghausen':['Castrop-Rauxel','Datteln','Dorsten','Gladbeck','Haltern am See','Herten','Marl','Oer-Erkenschwick','Recklinghausen','Waltrop'],'Kreis Unna':['Lünen']};
+const PSY=['Psychiatrie','Kinder- und Jugendpsychiatrie'];
+function area(c){
+  if(c.skills.length&&c.skills.every(k=>PSY.includes(k)))return 'Psychiatrien';
+  if(/kinder/i.test(c.name))return 'Kinderkliniken';
+  const city=((c.addr||'').match(/\d{5}\s+(.+)$/)||[])[1];
+  if(!city)return 'Ohne Ortsangabe';
+  const kreis=Object.keys(KREISE).find(k=>KREISE[k].includes(city.trim()));
+  return kreis||'Stadt '+city.trim();
+}
+function renderList(){
+  const q=$('klsearch').value.trim().toLowerCase(),groups={};
+  clinics.forEach((c,i)=>{if([c.name,c.addr,...c.skills,area(c)].join(' ').toLowerCase().includes(q))(groups[area(c)]||=[]).push([c,i])});
+  const last=['Kinderkliniken','Psychiatrien','Ohne Ortsangabe'];
+  const names=Object.keys(groups).sort((a,b)=>last.indexOf(a)-last.indexOf(b)||a.replace(/^(Kreis|Stadt) /,'').localeCompare(b.replace(/^(Kreis|Stadt) /,''),'de'));
+  $('list').innerHTML=names.map(g=>`<h3 class="area">${esc(g)} (${groups[g].length})</h3>`+groups[g].sort((a,b)=>a[0].name.localeCompare(b[0].name,'de')).map(([c,i])=>`<button type="button" class="entry" data-e="${i}"><span><b>${esc(c.name)}</b><small>${esc(c.addr||'')}</small></span>${isDue(c)?'<span class="due">prüfen</span>':'<span class="go" aria-hidden="true">›</span>'}</button>`).join('')).join('');
+  const n=Object.values(groups).reduce((x,l)=>x+l.length,0);
+  const due=clinics.filter(isDue).length;
+  $('rvopen').hidden=!due;
+  $('klcount').textContent=!clinics.length?'Noch keine Klinik gespeichert.':n?n+' von '+clinics.length+' Kliniken'+(due?' · '+due+' zu prüfen':''):'Keine Klinik gefunden.';
+}
+$('klsearch').oninput=renderList;
+// Prüfmodus: fällige Kliniken nacheinander durchgehen
+function isDue(c){return !!c.research||stamp(c.checked).startsWith('⚠')}
+// Editor: neue Klinik, bearbeiten und Prüfmodus (fällige Kliniken nacheinander)
+let rvQueue=null,rvAt=0,rvOk=0,atRamp=false,savedTimer;
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const count=()=>{const n=boxes().filter(b=>b.checked).length;$('selcount').textContent=n+' gewählt'};
+$('boxes').onchange=count;
+$('rvform').oninput=()=>$('rvmsg').textContent='';
+function fill(c){
+  edit=c;atRamp=false;$('rampemsg').textContent=$('rvmsg').textContent='';
+  $('name').value=c?c.name:'';$('addr').value=c&&c.addr||'';$('tel').value=c&&c.tel||'';
+  $('pos').value=c&&c.lat!=null?c.lat+', '+c.lon:'';
+  boxes().forEach(b=>b.checked=!!c&&c.skills.includes(b.value));count();
+  $('skills').value=c?c.skills.filter(s=>!KNOWN.includes(s)).join(', '):'';
+  $('verified').checked=false;
+  $('checkstate').textContent=!c?'Noch nicht geprüft.':c.research?'⚠ Fachabteilungen aus Internetrecherche, noch ungeprüft.':stamp(c.checked);
+}
+function show(title,pos){
+  const done=title==='Fertig',review=!!rvQueue;
+  $('rvname').textContent=title;$('rvpos').textContent=pos;
+  $('rvform').hidden=done;$('rvdone').hidden=!done;
+  $('checksec').hidden=review;$('del').hidden=review||!edit;$('del').textContent='Klinik löschen';
+  $('rvskip').hidden=!review||done;$('rvnext').hidden=done;
+  $('rvnext').textContent=review?'Geprüft – weiter':'Speichern';
+  $('rvclose').textContent=done?'Schließen':review?'Beenden':'Abbrechen';
+  if(!$('rv').open)$('rv').showModal();
+  $('rv').scrollTop=0;
+}
+function rvShow(){
+  const c=rvQueue[rvAt];
+  if(c){fill(c);return show(c.name,'Klinik '+(rvAt+1)+' von '+rvQueue.length)}
+  const open=clinics.filter(isDue).length;
+  edit=null;$('rvmsg').textContent='';
+  $('rvdone').textContent=rvOk+' geprüft'+(open?', '+open+' noch offen.':'. Alle Kliniken sind geprüft.')+' Die Änderungen sind auf diesem Gerät gespeichert. Für alle Geräte: unter „Daten sichern oder laden“ die kliniken.json herunterladen.';
+  show('Fertig','');
+}
+const openEditor=c=>{rvQueue=null;fill(c);show(c?c.name:'Neue Klinik',c?'Klinik bearbeiten':'')};
+$('newk').onclick=()=>openEditor(null);
+$('list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)openEditor(clinics[b.dataset.e])};
+$('rvopen').onclick=()=>{
+  rvQueue=clinics.filter(isDue).sort((a,b)=>area(a).localeCompare(area(b),'de')||a.name.localeCompare(b.name,'de'));
+  rvAt=rvOk=0;rvShow();
+};
+function toast(t){$('saved').textContent=t;clearTimeout(savedTimer);savedTimer=setTimeout(()=>$('saved').textContent='',4000)}
+$('rvnext').onclick=()=>{
+  const p=parse($('pos').value),name=$('name').value.trim(),review=!!rvQueue;
+  if(!name)return $('rvmsg').textContent='Bitte bei Schritt 1 den Namen eingeben.';
+  if(!p)return $('rvmsg').textContent='Bitte bei Schritt 2 Koordinaten eingeben, z. B. 51.0000, 7.0000.';
+  const c=edit||{},ok=review||$('verified').checked;
+  c.rampe=atRamp||!(edit&&edit.rampe===false&&p.lat===edit.lat&&p.lon===edit.lon);
+  Object.assign(c,p,{name,addr:$('addr').value.trim(),tel:$('tel').value.trim(),checked:ok?today():c.checked||'',research:ok?false:!!c.research,
+    skills:[...new Set([...boxes().filter(b=>b.checked).map(b=>b.value),...$('skills').value.split(',').map(s=>s.trim()).filter(Boolean)])]});
+  if(!edit)clinics.push(c);
+  edit=null;$('adminmsg').textContent='';$('results').innerHTML='';store();
+  const fail=$('adminmsg').textContent;
+  if(review){rvOk++;rvAt++;rvShow();if(fail)$('rvmsg').textContent=fail;return}
+  $('rv').close();
+  if(!fail)toast('✓ Klinik gespeichert: '+name);
+};
+$('del').onclick=()=>{
+  if($('del').textContent==='Klinik löschen')return $('del').textContent='Wirklich löschen?';
+  const i=clinics.indexOf(edit),name=edit.name;
+  if(i>=0)clinics.splice(i,1);
+  edit=null;$('results').innerHTML='';store();$('rv').close();toast('Klinik gelöscht: '+name);
+};
+$('rvskip').onclick=()=>{rvAt++;rvShow()};
+$('rvclose').onclick=()=>$('rv').close();
+function render(){
+  // alte Bezeichnung aus gespeicherten oder zentralen Daten übernehmen
+  clinics.forEach(c=>c.skills=[...new Set(c.skills.map(k=>k==='Kinder '+'innere'?'Internistische Kinder- und Jugendmedizin':k==='Perinatalzentrum Level '+'2'?'Geburtshilfe':k))]);
+  chips();
+  renderList();
+}
+$('chips').onclick=e=>{const s=e.target.dataset.s;if(!s)return;syndrome=null;sel.has(s)?sel.delete(s):sel.add(s);$('results').innerHTML='';render()};
+const label=p=>[[p.name,[p.street,p.housenumber].filter(Boolean).join(' ')].filter(Boolean).join(', '),[p.postcode,p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+async function photon(path){
+  const r=await fetch('https://photon.komoot.io/'+path);if(!r.ok)throw 0;
+  return (await r.json()).features[0];
+}
+const note=t=>{$('found').textContent=t;$('here').textContent=''};
+$('start').oninput=()=>{note('');$('results').innerHTML='';ready()};
+$('geo').onclick=async()=>{
+  const q=$('street').value.trim();if(!q)return note('Bitte eine Adresse eingeben.');
+  $('start').value='';ready();$('results').innerHTML='';note('Adresse wird gesucht …');
+  try{
+    const f=await photon('api/?limit=1&lang=de&q='+encodeURIComponent(q));
+    if(!f)return note('Adresse nicht gefunden.');
+    const [lon,lat]=f.geometry.coordinates;$('start').value=lat.toFixed(5)+', '+lon.toFixed(5);ready();
+    note('Gefunden, bitte prüfen: '+label(f.properties));
+  }catch(e){note('Adresssuche nicht erreichbar.')}
+};
+async function reverse(lat,lon){
+  try{const f=await photon(`reverse?lang=de&lat=${lat}&lon=${lon}`);
+    if($('start').value===lat+', '+lon)$('here').textContent=f?'Ungefähre Adresse: '+label(f.properties):'Keine Adresse zu diesem Standort gefunden.';
+  }catch(e){
+    // zweiter Dienst, falls der erste nicht antwortet
+    let t='Adresse zum Standort gerade nicht abrufbar.';
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=de&lat=${lat}&lon=${lon}`,{signal:AbortSignal.timeout(8000)});
+      const x=(await r.json()).address;
+      if(x)t='Ungefähre Adresse: '+[[x.road,x.house_number].filter(Boolean).join(' '),[x.postcode,x.city||x.town||x.village].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    }catch(err){}
+    if($('start').value===lat+', '+lon)$('here').textContent=t;
+  }
+}
+$('rampe').onclick=()=>{
+  const say=t=>$('rampemsg').textContent=t;
+  if(!navigator.geolocation||!window.isSecureContext)return say('Standort hier nicht verfügbar.');
+  say('Standort wird gesucht …');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const m=Math.round(p.coords.accuracy);
+    if(m>50)return say('Zu ungenau (ca. '+m+' m). Bitte im Freien erneut versuchen.');
+    $('pos').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);atRamp=true;
+    say('Übernommen (auf ca. '+m+' m genau). Jetzt unten speichern.');
+  },()=>say('Standort nicht abrufbar.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
+$('gps').onclick=()=>{
+  const say=t=>{$('here').textContent=t};
+  if(!window.isSecureContext)return say('Standort gesperrt: Die Seite muss über https geöffnet werden.');
+  if(!navigator.geolocation)return say('Dieser Browser kann keinen Standort abrufen.');
+  say('Standort wird gesucht …');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat=p.coords.latitude.toFixed(5),lon=p.coords.longitude.toFixed(5);
+    $('start').value=lat+', '+lon;ready();$('results').innerHTML='';note('');reverse(lat,lon);
+    say('Standort übernommen (auf ca. '+Math.round(p.coords.accuracy)+' m genau).');
+  },e=>say({1:'Standortzugriff wurde blockiert. Bitte für Browser und Seite erlauben.',2:'Standort nicht ermittelbar. Sind die Ortungsdienste eingeschaltet?',3:'Zeitüberschreitung. Bitte erneut versuchen.'}[e.code]),
+  {enableHighAccuracy:false,timeout:30000,maximumAge:300000});
+};
+$('exp').onclick=()=>$('json').value=JSON.stringify(clinics,null,1);
+$('imp').onclick=()=>{
+  try{const d=JSON.parse($('json').value);
+    if(!d.every(c=>c.name&&isFinite(c.lat)&&isFinite(c.lon)&&Array.isArray(c.skills)))throw 0;
+    clinics=d;store();
+  }catch(e){$('adminmsg').textContent='Der Text ist keine gültige Klinikliste.'}
+};
+
+const stamp=d=>{
+  if(!d)return '⚠ Angaben noch nicht geprüft';
+  const old=Date.now()-new Date(d)>183*864e5;
+  return (old?'⚠ Prüfung älter als 6 Monate: ':'Geprüft am ')+new Date(d).toLocaleDateString('de-DE');
+};
+const air=(a,b)=>Math.hypot(a.lat-b.lat,(a.lon-b.lon)*Math.cos(a.lat*Math.PI/180));
+function rate(route){
+  const f={Innerorts:+$('fi').value,'Landstraße':+$('fl').value,Autobahn:+$('fa').value};
+  const km={Innerorts:0,'Landstraße':0,Autobahn:0};let normal=0,sosi=0;
+  for(const s of route.legs[0].steps){
+    if(!s.duration)continue;
+    const bab=/(^|;\s*)A ?\d/.test(s.ref||'')||s.intersections.some(x=>(x.classes||[]).includes('motorway'));
+    const type=bab?'Autobahn':s.distance/s.duration*3.6<=45?'Innerorts':'Landstraße';
+    km[type]+=s.distance/1000;normal+=s.duration/60;sosi+=s.duration*f[type]/60;
+  }
+  return{km,normal,sosi,total:route.distance/1000};
+}
+let geoJob=null;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function getJson(url){
+  for(let i=0;i<2;i++){
+    try{const r=await fetch(url,{signal:AbortSignal.timeout(8000)});if(r.ok)return await r.json()}catch(e){}
+    await pause(1100);
+  }
+  return null;
+}
+// mehrere Wege nacheinander: genaue Adresse, Straße mit Ort, zweiter Dienst, zuletzt nur die Postleitzahl
+async function locate(c){
+  const m=c.addr.match(/^(.*?),\s*(\d{5})\s+(.+)$/);
+  const street=m?m[1]:c.addr,plz=m?m[2]:'',city=m?m[3]:'';
+  const low=t=>(t||'').toLowerCase().replace(/straße|strasse|str\./g,'str');
+  const road=low(street.replace(/\s*\d+.*$/,''));
+  const ask=async q=>(await getJson('https://photon.komoot.io/api/?limit=8&lang=de&q='+encodeURIComponent(q)))?.features||[];
+  const fits=f=>{const x=f.properties;return !plz||x.postcode===plz||(low(x.city)===low(city)&&(low(x.street)===road||low(x.name)===road))};
+  for(const q of [c.addr,street+', '+city,c.name+', '+city]){
+    const f=(await ask(q)).find(fits);if(f)return{p:f.geometry.coordinates};
+    await pause(300);
+  }
+  const n=await getJson('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&street='+encodeURIComponent(street)+'&city='+encodeURIComponent(city)+'&postalcode='+plz);
+  if(n&&n[0])return{p:[+n[0].lon,+n[0].lat]};
+  const f=(await ask(plz+' '+city)).find(f=>f.properties.postcode===plz||f.properties.name===plz);
+  return f?{p:f.geometry.coordinates,grob:true}:null;
+}
+function fillCoords(){
+  return geoJob||(geoJob=(async()=>{
+    let cache={};try{cache=JSON.parse(localStorage.getItem('geo'))||{}}catch(e){}
+    for(const c of clinics.filter(c=>c.addr&&(c.lat==null||c.grob))){
+      let hit=cache[c.addr]?{p:cache[c.addr]}:null;
+      if(!hit){hit=await locate(c);if(hit&&!hit.grob)cache[c.addr]=hit.p}
+      if(hit){c.lon=hit.p[0];c.lat=hit.p[1];c.grob=!!hit.grob}
+    }
+    try{localStorage.setItem('geo',JSON.stringify(cache));localStorage.setItem('kliniken',JSON.stringify(clinics))}catch(e){}
+    geoJob=null;
+  })());
+}
+async function route(from,c){
+  const q=`${from.lon},${from.lat};${c.lon},${c.lat}?steps=true&overview=false&alternatives=true`;
+  let why='';
+  for(const base of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){
+    try{
+      const r=await fetch(base+q,{signal:AbortSignal.timeout(6000)}),j=await r.json().catch(()=>({}));
+      if(j.code==='Ok')return j.routes.map(rate).sort((a,b)=>a.sosi-b.sosi)[0];
+      why=j.code||'HTTP '+r.status;
+    }catch(e){why='Server nicht erreichbar oder vom Browser blockiert'}
+    await pause(1100);
+  }
+  throw new Error(why);
+}
+async function calc(max){
+  if(!sel.size)return;
+  const from=parse($('start').value),out=$('results'),st=$('status');out.innerHTML='';
+  if(!from){st.textContent='';askLocation();return}
+  if(clinics.some(c=>c.lat==null)){st.textContent='Klinikstandorte werden ermittelt …';await fillCoords()}
+  const lost=clinics.filter(c=>c.lat==null&&[...sel].every(s=>has(c,s))).map(c=>c.name);
+  const hits=clinics.filter(c=>c.lat!=null).filter(c=>[...sel].every(s=>has(c,s))).sort((a,b)=>air(from,a)-air(from,b)).slice(0,max===3?8:10);
+  if(!hits.length){st.textContent='Keine gespeicherte Klinik hat alle gewählten Kompetenzen.';return}
+  $('go').disabled=$('go5').disabled=true;const res=[],failed=lost.map(n=>n+' (Standort unbekannt)');
+  let down=false;
+  for(const [i,c] of hits.entries()){
+    if(down){failed.push(c.name);continue}
+    st.textContent=`Berechne Route ${i+1} von ${hits.length} …`;
+    try{
+      res.push({c,...await route(from,c)});
+    }catch(e){if(!i&&e.message.startsWith('Server nicht'))down=true;failed.push(c.name+' ('+e.message+')')}
+    await new Promise(r=>setTimeout(r,1100));
+  }
+  res.sort((a,b)=>a.sosi-b.sosi);res.splice(max);
+  const offline=!res.length;
+  if(offline)res.push(...hits.slice(0,max).map(c=>({c,total:air(from,c)*111.2})));
+  const wanted=[...sel];
+  // ÜTZ gesucht und über 30 min Fahrt: nähere RTZ zusätzlich anbieten (gilt auch bei manueller Auswahl)
+  const utz=sel.has('ÜTZ'),first=res.length?res[0].sosi:null,late=utz&&!offline&&first>30;
+  let alt=[],altFailed=[];
+  if(utz&&(late||offline)){
+    const near=Math.min(...hits.map(c=>air(from,c)));
+    const cand=clinics.filter(c=>c.lat!=null&&c.skills.includes('RTZ')&&!c.skills.includes('ÜTZ')&&wanted.every(w=>w==='ÜTZ'||has(c,w)))
+      .sort((a,b)=>air(from,a)-air(from,b));
+    if(offline)alt=cand.filter(c=>air(from,c)<near).slice(0,2).map(c=>({c,total:air(from,c)*111.2}));
+    else{
+      for(const c of cand.slice(0,3)){
+        st.textContent='Prüfe nähere RTZ …';
+        try{const r=await route(from,c);if(r.sosi<first)alt.push({c,...r})}catch(e){altFailed.push(c.name)}
+        await pause(1100);
+      }
+      alt.sort((a,b)=>a.sosi-b.sosi);alt.splice(2);
+    }
+  }
+  // Geburt ohne Risiko: das nächste Level-1-Haus trotzdem zeigen, falls es nicht unter den Treffern ist
+  let peri=null;const L1='Perinatalzentrum Level 1';
+  if(syndrome==='birth'&&!sel.has(L1)&&res.length&&!res.some(r=>r.c.skills.includes(L1))){
+    const cand=hits.concat(clinics.filter(c=>c.lat!=null&&!hits.includes(c)&&wanted.every(w=>has(c,w)))).filter(c=>c.skills.includes(L1)).sort((a,b)=>air(from,a)-air(from,b)).slice(0,offline?1:3);
+    if(offline){if(cand[0])peri={c:cand[0],total:air(from,cand[0])*111.2}}
+    else for(const c of cand){
+      st.textContent='Suche nächstes Perinatalzentrum …';
+      try{const r=await route(from,c);if(!peri||r.sosi<peri.sosi)peri={c,...r}}catch(e){}
+      await pause(1100);
+    }
+  }
+  const card=(r,i,isAlt,extra)=>{
+    const c=r.c,dest=c.rampe===false&&c.addr?encodeURIComponent(c.name+', '+c.addr):(+c.lat)+','+(+c.lon),tel=(c.tel||'').replace(/[^\d+]/g,'');
+    // markiert auch eine höhere Stufe, die die Suche erfüllt
+    const hit=k=>wanted.some(w=>covers(k,w)&&!(isAlt&&w==='ÜTZ'))||(isAlt&&k==='RTZ');
+    const tags=[...c.skills].sort((x,y)=>hit(y)-hit(x)).map(k=>`<span class="tag${hit(k)?' hit':''}">${hit(k)?'✓ ':''}${esc(lab(k))}</span>`).join('');
+    return `<article${!isAlt&&!extra&&i>1?' hidden':''}>
+${isAlt?'<p class="altflag">⚠ NUR RTZ – KEIN ÜTZ</p>':''}
+<div class="head"><h2>${isAlt||extra?'':i+1+'. '}${esc(c.name)}</h2><div class="time">${offline?r.total.toFixed(0)+' km<small>Luftlinie</small>':Math.round(r.sosi)+' min<small>mit Sondersignal</small>'}</div></div>
+<div>${offline?'Keine Fahrzeit berechnet':r.total.toFixed(1)+' km. Ohne Sondersignal wären es '+Math.round(r.normal)+' min.'}</div>
+<div class="tags">${tags}</div>
+${syndrome==='aorta'?`<p><b>Thoraxchirurgie: ${has(c,'Thoraxchirurgie')?'✓ eingetragen':'nicht eingetragen'}</b></p>`:''}
+${tel?`<a class="btn call" href="tel:${tel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.4 0 .8-.2 1.1z"/></svg>Notfallkoordinator: ${esc(c.tel)}</a>`:'<p>Keine Koordinatornummer hinterlegt</p>'}
+<p${stamp(c.checked).startsWith('⚠')?' class="warn"':''}>${stamp(c.checked)}</p>
+${c.research?'<p class="warn">⚠ Fachabteilungen aus Internetrecherche, noch ungeprüft</p>':''}
+${c.grob?'<p class="warn">⚠ Fahrzeit nur grob geschätzt (Standort aus der Postleitzahl)</p>':''}
+${c.rampe===false?'<p class="warn">⚠ Anfahrtspunkt noch ungeprüft (nur Adresse)</p>':''}
+<p style="user-select:all">${esc(c.addr||'Keine Adresse hinterlegt')}</p>
+${maps==='both'?`<div class="navbox">
+<p class="navtitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4.500 20.300l.700.700L12 18l6.800 3 .700-.700z"/></svg>Navigation zur Liegendanfahrt</p>
+<div class="nav"><a class="btn main" target="_blank" rel="noopener" href="https://maps.apple.com/directions?source=${from.lat},${from.lon}&destination=${dest}&mode=driving">Apple Karten</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${dest}&travelmode=driving">Google Maps</a></div></div>`:`<a class="navbox navtitle navgo" target="_blank" rel="noopener" href="${maps==='apple'?`https://maps.apple.com/directions?source=${from.lat},${from.lon}&destination=${dest}&mode=driving`:`https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${dest}&travelmode=driving`}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4.500 20.300l.700.700L12 18l6.800 3 .700-.700z"/></svg><span>Navigation zur Liegendanfahrt<small>mit ${maps==='apple'?'Apple Karten':'Google Maps'}</small></span></a>`}</article>`;
+  };
+  const names=alt.map(r=>esc(r.c.name)+(offline?'':' ('+Math.round(r.sosi)+' min)')).join(', ');
+  const head=syndrome?`<p class="synhead"><b>${SYN[syndrome].name}</b><br>Gesucht: ${SYN[syndrome].need.map(s=>esc(lab(s))).join(', ')}${SYN[syndrome].note?'<br><b>⚠ '+SYN[syndrome].note+'</b>':''}</p>`:'';
+  const warn=late?`<div class="alert" role="alert">⚠ Nächstes ÜTZ erst in ${Math.round(first)} min (über 30 min).<br>${alt.length?`Näher, aber NUR RTZ: ${names}<button type="button" id="toalt">Nähere RTZ ansehen</button>`:'Kein näheres RTZ in der Liste.'}${altFailed.length?'<br>Nicht berechnet: '+esc(altFailed.join(', ')):''}<br><small>Bei Lebensgefahr: nächste geeignete Klinik zur Erstversorgung prüfen.</small></div>`
+    :utz&&offline&&alt.length?`<div class="alert" role="alert">⚠ Fahrzeit unbekannt, die 30-Minuten-Grenze ist nicht prüfbar. Näher nach Luftlinie, aber NUR RTZ: ${names}<button type="button" id="toalt">Nähere RTZ ansehen</button></div>`:'';
+  const altblock=alt.length?`<div class="altblock" id="altblock"><h2>⚠ Nähere Alternative: nur RTZ</h2>${alt.map((r,i)=>card(r,i,true)).join('')}</div>`:'';
+  out.innerHTML=(res.length?'<button id="close"><b>✕</b>Schließen</button>':'')+head+warn+(offline&&res.length?'<p><b>⚠ Routenserver nicht erreichbar. Sortiert nur nach Luftlinie, nicht nach Fahrzeit.</b></p>':'')+(failed.length&&!offline?`<p>Ohne Ergebnis: ${esc(failed.join(', '))}</p>`:'')+res.map((r,i)=>card(r,i)).join('')+(res.length>2?`<button id="more">Mehr anzeigen (${res.length-2})</button>`:'')+altblock+(peri?`<h2>Nächstes Perinatalzentrum Level 1</h2>${card(peri,0,false,true)}`:'');
+  if($('toalt'))$('toalt').onclick=()=>$('altblock').scrollIntoView({behavior:'smooth'});
+  if(res.length>2)$('more').onclick=()=>{out.querySelectorAll('article[hidden]').forEach(a=>a.hidden=false);$('more').remove()};
+  if(res.length){$('close').onclick=()=>out.close();out.showModal();out.scrollTop=0}
+  st.textContent=failed.length?'Ohne Ergebnis: '+failed.join(', '):'';
+  $('go').disabled=$('go5').disabled=false;
+}
+const SYN={birth:{name:'Schwangerschaftsnotfall/Geburt',need:[]},poly:{name:'Polytrauma',need:['ÜTZ']},aorta:{name:'Aortensyndrom',need:['Herzchirurgie','Gefäßchirurgie','Herzkatheter/HKL']},arrest:{name:'Nicht traumatischer Herz-Kreislaufstillstand',need:['Cardiac Arrest Center']}};
+let syndrome=null;
+const busyNow=()=>$('go').getAttribute('aria-busy')||$('go5').getAttribute('aria-busy');
+function startSyn(y){
+  if(busyNow())return;
+  sel.clear();SYN[y].need.forEach(s=>sel.add(s));syndrome=y;
+  $('find').value='';$('results').innerHTML='';$('status').textContent='';render();
+  busy('go',3).then(()=>{if(!$('results').open&&parse($('start').value))$('status').scrollIntoView({block:'center'})});
+}
+document.querySelectorAll('.syn').forEach(b=>b.onclick=()=>{
+  if(busyNow())return;
+  if(b.dataset.y==='birth')$('birth').showModal();else startSyn(b.dataset.y);
+});
+const birth=level1=>{
+  SYN.birth.need=level1?['Perinatalzentrum Level 1','Gynäkologie','Geburtshilfe']:['Gynäkologie','Geburtshilfe'];
+  SYN.birth.name='Schwangerschaftsnotfall/Geburt '+(level1?'mit Risiko':'ohne Risikokriterium');
+  SYN.birth.note=level1?'Bei schwerer Erkrankung oder Verletzung der Mutter auch deren Versorgung (z. B. Trauma, Intensiv) prüfen.':'';
+  $('birth').close();startSyn('birth');
+};
+$('birthyes').onclick=()=>birth(true);
+$('birthno').onclick=()=>birth(false);
+$('birthx').onclick=()=>$('birth').close();
+$('go').onclick=()=>busy('go',3);
+$('go5').onclick=()=>busy('go5',5);
+async function busy(id,max){
+  const b=$(id),text=b.innerHTML;
+  $('go').disabled=$('go5').disabled=true;
+  b.innerHTML='<span class="spin" aria-hidden="true"></span>Suche läuft …';b.setAttribute('aria-busy','true');
+  try{await calc(max)}
+  catch(e){$('status').textContent='Suche fehlgeschlagen. Bitte erneut versuchen.'}
+  finally{b.innerHTML=text;b.removeAttribute('aria-busy');ready()}
+}
+const valid=d=>Array.isArray(d)&&d.every(c=>c.name&&isFinite(c.lat)&&isFinite(c.lon)&&Array.isArray(c.skills));
+const key=l=>JSON.stringify(l.map(c=>[c.name,c.addr||'',c.checked||'',+c.lat,+c.lon,c.skills]));
+async function sync(force){
+  try{
+    const r=await fetch('kliniken.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json();if(!valid(d))throw 0;
+    let dirty=false;try{dirty=!!localStorage.getItem('geaendert')}catch(e){}
+    if(!force&&dirty&&clinics.length&&key(d)!==key(clinics)){$('central').textContent='Eigene Änderungen vorhanden, zentrale Liste nicht übernommen.';return}
+    // lokal gespeicherte Nummern bleiben, wenn die zentrale Liste keine enthält
+    clinics=d.map(c=>({...c,tel:c.tel||(clinics.find(o=>o.name===c.name)||{}).tel||''}));
+    edit=null;$('results').innerHTML='';store(false);$('central').textContent='Zentrale Liste geladen: '+d.length+' Kliniken.';
+  }catch(e){$('central').textContent='Keine zentrale Liste erreichbar. Es gilt die Liste auf diesem Gerät.'}
+}
+$('pull').onclick=()=>sync(true);
+$('pub').onclick=()=>{
+  const list=clinics.map(c=>$('withtel').checked?c:{...c,tel:''});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,1)],{type:'application/json'}));
+  a.download='kliniken.json';a.click();
+};
+const password=()=>{try{return localStorage.getItem('passwort')||'123'}catch(e){return '123'}};
+$('pwform').onsubmit=e=>{
+  e.preventDefault();
+  const say=t=>$('pwinfo').textContent=t,neu=$('pwnew').value;
+  if($('pwold').value!==password())return say('Das bisherige Passwort ist falsch.');
+  if(neu.length<4)return say('Das neue Passwort braucht mindestens 4 Zeichen.');
+  if(neu!==$('pwrep').value)return say('Die beiden neuen Eingaben sind nicht gleich.');
+  try{localStorage.setItem('passwort',neu)}catch(err){return say('Speichern nicht möglich.')}
+  e.target.reset();say('Passwort geändert. Gilt nur auf diesem Gerät.');
+};
+$('login').onsubmit=e=>{
+  e.preventDefault();
+  if($('pw').value!==password()){$('pwmsg').textContent='Falsches Passwort.';$('pw').value='';return}
+  $('pw').value=$('pwmsg').textContent='';$('settings').hidden=true;$('admin').hidden=false;
+};
+$('lock').onclick=()=>{$('pwform').reset();$('pwinfo').textContent='Gilt nur auf diesem Gerät.';$('admin').hidden=true;$('settings').hidden=false;$('settings').open=false};
+const theme=t=>{
+  document.documentElement.dataset.theme=t;
+  document.querySelectorAll('.theme').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  try{localStorage.setItem('darstellung',t)}catch(e){}
+};
+let saved='dark';try{saved=localStorage.getItem('darstellung')||'dark'}catch(e){}
+theme(saved);
+const pref=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+let maps=pref('karten','both');
+function choose(cls,attr,val){document.querySelectorAll('.'+cls).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+const size=z=>{document.body.style.zoom=z;choose('size','z',z);try{localStorage.setItem('schrift',z)}catch(e){}};
+size(pref('schrift','1'));choose('maps','m',maps);
+document.querySelectorAll('.size').forEach(b=>b.onclick=()=>size(b.dataset.z));
+document.querySelectorAll('.maps').forEach(b=>b.onclick=()=>{maps=b.dataset.m;choose('maps','m',maps);$('results').innerHTML='';try{localStorage.setItem('karten',maps)}catch(e){}});
+$('reset').onclick=()=>{syndrome=null;sel.clear();$('find').value='';$('results').innerHTML='';$('status').textContent='';render()};
+try{localStorage.removeItem('abgemeldet')}catch(e){}
+document.querySelectorAll('.theme').forEach(b=>b.onclick=()=>theme(b.dataset.t));
+try{localStorage.removeItem('feedback')}catch(e){}
+$('opencfg').onclick=()=>{$('cfg').showModal();$('cfg').scrollTop=0};
+$('cfgclose').onclick=()=>$('cfg').close();
+// Kliniken nachschlagen, ohne Standort und ohne Auswahl
+function lookupNav(c){
+  const dest=c.rampe===false&&c.addr?encodeURIComponent(c.name+', '+c.addr):(+c.lat)+','+(+c.lon);
+  const links={apple:['Apple Karten','https://maps.apple.com/directions?destination='+dest+'&mode=driving'],google:['Google Maps','https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving']};
+  const a=(k,cls,t)=>`<a class="${cls}" target="_blank" rel="noopener" href="${links[k][1]}">${t}</a>`;
+  return maps==='both'?`<p class="lknav">Navigation zur Liegendanfahrt</p><div class="nav">${a('apple','btn',links.apple[0])}${a('google','btn',links.google[0])}</div>`
+    :a(maps,'navbox navtitle navgo',`<span>Navigation zur Liegendanfahrt<small>mit ${links[maps][0]}</small></span>`);
+}
+function renderLookup(){
+  const words=$('lksearch').value.trim().toLowerCase().split(/\s+/),groups={};
+  clinics.forEach(c=>{const hay=[c.name,c.addr,area(c),...c.skills.map(lab)].join(' ').toLowerCase();if(words.every(w=>hay.includes(w)))(groups[area(c)]||=[]).push(c)});
+  const last=['Kinderkliniken','Psychiatrien','Ohne Ortsangabe'],short=g=>g.replace(/^(Kreis|Stadt) /,'');
+  $('lklist').innerHTML=Object.keys(groups).sort((a,b)=>last.indexOf(a)-last.indexOf(b)||short(a).localeCompare(short(b),'de')).map(g=>`<h3 class="area">${esc(g)}</h3>`+groups[g].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(c=>`<button type="button" class="lkitem" data-k="${clinics.indexOf(c)}"><span>${esc(c.name)}</span><i aria-hidden="true">›</i></button>`).join('')).join('');
+  const n=Object.values(groups).reduce((x,l)=>x+l.length,0);
+  $('lkcount').textContent=n?n+(n===1?' Klinik':' Kliniken'):'Keine Klinik gefunden.';
+}
+function openClinic(c){
+  const tel=(c.tel||'').replace(/[^\d+]/g,'');
+  const rest=c.skills.filter(s=>!KNOWN.includes(s));
+  const groups=Object.entries(GROUPS).map(([g,l])=>[g,l.filter(s=>c.skills.includes(s))]).concat([['Weitere',rest]]).filter(x=>x[1].length);
+  const point=c.lat!=null?c.lat+', '+c.lon:'';
+  $('lkdname').textContent=c.name;
+  $('lkdbody').innerHTML=`<p class="fsarea">${esc(area(c))}${c.skills.includes('Maximalversorger')?' · Maximalversorger':''}</p>
+<section><h3>Adresse und Anfahrt</h3>
+<p class="fsaddr">${esc(c.addr||'Keine Adresse hinterlegt')}</p>
+${point?`<p>Koordinaten: ${esc(point)}</p>`:''}
+${c.rampe===false?'<p class="warn">⚠ Anfahrtspunkt noch ungeprüft (nur Adresse)</p>':''}
+${c.lat!=null||c.addr?lookupNav(c):''}
+<button type="button" class="wide" id="fscopy">Adresse kopieren</button></section>
+<section><h3>Notfallkoordinator</h3>
+${tel?`<a class="btn call" href="tel:${tel}">${esc(c.tel)} anrufen</a>`:'<p>Keine Nummer hinterlegt.</p>'}</section>
+<section><h3>Fachabteilungen</h3>
+${groups.map(([g,l])=>`<h4>${g}</h4><div class="tags">${l.map(s=>`<span class="tag">${esc(lab(s))}</span>`).join('')}</div>`).join('')||'<p>Keine eingetragen.</p>'}</section>
+<section><h3>Stand der Angaben</h3>
+<p${stamp(c.checked).startsWith('⚠')?' class="warn"':''}>${stamp(c.checked)}</p>
+${c.research?'<p class="warn">⚠ Fachabteilungen aus Internetrecherche, noch ungeprüft</p>':''}</section>`;
+  $('fscopy').hidden=!c.addr;
+  $('fscopy').onclick=async()=>{try{await navigator.clipboard.writeText(c.name+', '+c.addr);$('fscopy').textContent='✓ Kopiert'}catch(e){$('fscopy').textContent='Kopieren nicht möglich'}};
+  $('lkd').showModal();$('lkd').scrollTop=0;
+}
+$('lklist').onclick=e=>{const b=e.target.closest('[data-k]');if(b)openClinic(clinics[b.dataset.k])};
+$('lkdclose').onclick=()=>$('lkd').close();
+$('openlk').onclick=()=>{$('lksearch').value='';renderLookup();$('lk').showModal();$('lk').scrollTop=0};
+$('lkclose').onclick=()=>$('lk').close();
+$('lksearch').oninput=renderLookup;
+$('cfg').addEventListener('close',()=>$('lock').click());
+// Bei jedem Update: VERSION ändern und NEWS neu schreiben, dann erscheint der Hinweis einmal
+const VERSION='2026-12-27.5',NEWS=[
+  'Neu: „Spezielle Krankheitsbilder“ mit Polytrauma, Aortensyndrom, Kreislaufstillstand und Schwangerschaft/Geburt.',
+  'Neue Auswahl „Cardiac Arrest Center“.',
+  'Die Feedback-Funktion wurde entfernt.',
+  'Fehlt der Standort, weist die App jetzt deutlich darauf hin.',
+  'ÜTZ über 30 min entfernt: Die App zeigt nähere RTZ, deutlich als „nur RTZ“ gekennzeichnet.'];
+$('newslist').innerHTML=NEWS.map(t=>`<li>${esc(t)}</li>`).join('');
+$('newsok').onclick=()=>$('news').close();
+$('news').addEventListener('close',()=>{try{localStorage.setItem('version',VERSION)}catch(e){}});
+if(pref('version','')!==VERSION)$('news').showModal();
+render();sync().then(fillCoords);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
