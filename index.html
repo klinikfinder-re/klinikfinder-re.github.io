@@ -62,6 +62,11 @@ dialog article .call svg{width:22px;height:22px;vertical-align:-5px;fill:#4ade80
 #news li{margin:0 0 8px}
 #newstitle:focus{outline:none}
 #newsok{width:100%;margin:0}
+#info{height:fit-content;max-height:90vh;overflow:auto;max-width:min(520px,calc(100% - 24px));border:2px solid var(--accent);border-radius:10px;padding:16px}
+#info::backdrop{background:rgba(0,0,0,.65)}
+#info p,#info li{line-height:1.5}
+#infotitle:focus{outline:none}
+#infoclose{width:100%;margin:0}
 #lkd{max-width:100%;padding-top:0}
 #lkd>div{max-width:640px;margin:auto}
 .lkdhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line)}
@@ -256,6 +261,20 @@ section.missing{border:3px solid #ffd400}
 <div><div class="lkdhead"><h2 id="lkdname" tabindex="-1" autofocus></h2><button type="button" id="lkdclose" aria-label="Schließen">✕</button></div>
 <div id="lkdbody"></div></div>
 </dialog>
+<dialog id="info" aria-labelledby="infotitle">
+<h2 id="infotitle" tabindex="-1" autofocus>Über KlinikFinder</h2>
+<p>KlinikFinder unterstützt Einsatzkräfte dabei, schnell eine geeignete Zielklinik zu finden. Die App zeigt nahegelegene Krankenhäuser mit den benötigten Fachabteilungen und führt gezielt zur jeweiligen Liegendanfahrt.</p>
+<p>Besonders bei überörtlichen Einsätzen, unübersichtlichen Klinikgeländen oder unbekannten Gebäuden hilft KlinikFinder dabei, die richtige Zufahrt möglichst direkt und ohne unnötige Umwege zu erreichen.</p>
+<h3>Wichtiger Hinweis</h3>
+<p>Alle Angaben werden sorgfältig zusammengestellt, erfolgen jedoch ohne Gewähr. Die Informationen basieren auf öffentlich zugänglichen Daten und Quellen. Nicht jede angegebene Liegendanfahrt konnte vor Ort überprüft werden.</p>
+<p>Die Auswahl der geeigneten Zielklinik sowie die vorherige Anmeldung liegen weiterhin in der Verantwortung des Rettungsdienstpersonals. Bitte beachten Sie außerdem, dass Navigationssysteme fehlerhafte Routen berechnen oder zum falschen Gebäude führen können. Prüfen Sie die angezeigten Informationen daher immer anhand der aktuellen Einsatzlage und der örtlichen Gegebenheiten.</p>
+<h3>Ausblick</h3>
+<p>KlinikFinder befindet sich noch am Anfang seiner Entwicklung und wird kontinuierlich verbessert. Neue Funktionen, aktualisierte Daten und weitere Optimierungen folgen mit zukünftigen Updates.</p>
+<h3>Version und letztes Update</h3>
+<p id="infover"></p>
+<ul id="infonews"></ul>
+<button type="button" class="main" id="infoclose">Schließen</button>
+</dialog>
 <dialog id="news" aria-labelledby="newstitle">
 <h2 id="newstitle" tabindex="-1" autofocus>Neu in dieser Version</h2>
 <ul id="newslist"></ul>
@@ -298,6 +317,10 @@ section.missing{border:3px solid #ffd400}
 </dialog>
 <dialog id="cfg" aria-label="Einstellungen">
 <button id="cfgclose"><b>✕</b>Schließen</button>
+<section>
+<h3>Info</h3>
+<button type="button" id="openinfo">Über KlinikFinder und Updates</button>
+</section>
 <section>
 <h3>Darstellung</h3>
 <button class="theme" data-t="dark">Dunkel</button><button class="theme" data-t="light">Hell</button>
@@ -883,9 +906,13 @@ $('lkclose').onclick=()=>$('lk').close();
 $('lksearch').oninput=renderLookup;
 $('cfg').addEventListener('close',()=>$('lock').click());
 // Bei jedem Update: VERSION ändern und NEWS neu schreiben, dann erscheint der Hinweis einmal
-const VERSION='2026-12-27.12',NEWS=[
-  'Neu in der Liste: Kinderklinik Dortmund Mitte (internistisch).'];
+const VERSION='2026-12-27.13',NEWS=[
+  'Neu in den Einstellungen: „Über KlinikFinder und Updates“ mit Hinweisen, Version und letztem Update.'];
 $('newslist').innerHTML=NEWS.map(t=>`<li>${esc(t)}</li>`).join('');
+$('infover').textContent='Version '+VERSION+' · Stand '+VERSION.slice(0,10).split('-').reverse().join('.');
+$('infonews').innerHTML=$('newslist').innerHTML;
+$('openinfo').onclick=()=>{$('info').showModal();$('info').scrollTop=0};
+$('infoclose').onclick=()=>$('info').close();
 $('newsok').onclick=()=>$('news').close();
 $('news').addEventListener('close',()=>{try{localStorage.setItem('version',VERSION)}catch(e){}});
 if(pref('version','')!==VERSION)$('news').showModal();
