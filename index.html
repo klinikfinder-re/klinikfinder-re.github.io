@@ -171,10 +171,13 @@ dialog article{border-radius:0}
 #special summary{margin:0;padding:3px 12px;font-size:1rem;line-height:1.3;background:var(--accent);color:var(--on);cursor:pointer}
 #special .syn{margin:8px 10px;width:calc(100% - 20px)}
 #depthead{margin:14px 0 6px;font-size:1.25rem;color:var(--accent);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-#birth{height:fit-content;max-width:min(520px,calc(100% - 24px));border:3px solid var(--accent);border-radius:14px;padding:16px}
-#birth li{margin:6px 0;font-weight:700}
-#birth button{display:block;width:100%;margin-top:10px}
-#birth small{display:block;font-weight:400}
+#birth,#burn{height:fit-content;max-width:min(520px,calc(100% - 24px));border:3px solid var(--accent);border-radius:14px;padding:16px}
+#birth li,#burn li{margin:6px 0;font-weight:700}
+#birth button,#burn button{display:block;width:100%;margin-top:10px}
+#birth small,#burn small{display:block;font-weight:400}
+#burn li{font-weight:400}
+#burn h3{margin:12px 0 4px;font-size:1rem}
+#burn .zvm{border:3px solid #ffd400;border-radius:10px;padding:10px 12px;font-weight:700}
 #needloc{background:#ffd400;color:#111;border-radius:8px;padding:10px 12px;margin:0 0 10px;font-weight:700}
 section.missing{border:3px solid #ffd400}
 </style>
@@ -205,6 +208,7 @@ section.missing{border:3px solid #ffd400}
 <button type="button" class="syn" data-y="aorta" data-words="aorta dissektion aneurysma"><b>Aortensyndrom</b><small>sucht: Herzchirurgie, Herzkatheter. Gefäß- und Thoraxchirurgie werden angezeigt.</small></button>
 <button type="button" class="syn" data-y="arrest" data-words="reanimation rosc cac herzstillstand kreislaufstillstand"><b>Nicht traumatischer Herz-Kreislaufstillstand</b><small>sucht: Cardiac Arrest Center</small></button>
 <button type="button" class="syn" data-y="birth" data-words="geburt schwangerschaft wehen ssw entbindung perinatalzentrum"><b>Schwangerschaftsnotfall/Geburt</b><small>mit kurzer Abfrage zum Perinatalzentrum</small></button>
+<button type="button" class="syn" data-y="burn" data-words="verbrennung verbrühung brand feuer explosion inhalation rauchgas strom blitz verätzung chemie"><b>Verbrennungen</b><small>mit kurzer Abfrage zum Verbrennungszentrum</small></button>
 </details>
 <h3 id="depthead">Fachabteilungen</h3>
 <div id="chips"></div>
@@ -214,6 +218,20 @@ section.missing{border:3px solid #ffd400}
 <div id="status" role="status"></div>
 </section>
 <dialog id="results" aria-label="Gefundene Kliniken"></dialog>
+<dialog id="burn" aria-labelledby="burnhead">
+<h2 id="burnhead">Trifft etwas davon zu?</h2>
+<h3>Erwachsene und Kinder</h3>
+<ul>
+<li><b>2. Grades:</b> ab 10 % der Körperoberfläche</li>
+<li><b>3. Grades</b></li>
+<li><b>2./3. Grades an Gesicht, Hand, Fuß oder Genitale</b> (auch chemisch oder durch Strom)</li>
+<li><b>Inhalationstrauma,</b> auch bei leichten äußeren Verbrennungen. Bei Explosion immer davon ausgehen.</li>
+</ul>
+<p class="zvm">Zentrale Bettenvermittlung für Schwerbrandverletzte<br>Unbedingt Rücksprache mit der Leitstelle.</p>
+<button type="button" class="main" id="burnyes">Ja, mindestens eins<small>Verbrennungszentrum</small></button>
+<button type="button" id="burnno">Nein, nichts davon<small>Chirurgie</small></button>
+<button type="button" id="burnx">✕ Abbrechen</button>
+</dialog>
 <dialog id="birth" aria-labelledby="birthhead">
 <h2 id="birthhead">Trifft etwas davon zu?</h2>
 <ul>
@@ -678,12 +696,12 @@ async function calc(max){
     }
   }
   // Geburt ohne Risiko: das nächste Level-1-Haus trotzdem zeigen, falls es nicht unter den Treffern ist
-  let peri=null;const L1='Perinatalzentrum Level 1';
-  if(syndrome==='birth'&&!sel.has(L1)&&res.length&&!res.some(r=>r.c.skills.includes(L1))){
+  let peri=null;const L1=syndrome==='burn'?'Verbrennungszentrum':'Perinatalzentrum Level 1';
+  if((syndrome==='birth'||syndrome==='burn')&&!sel.has(L1)&&res.length&&!res.some(r=>r.c.skills.includes(L1))){
     const cand=hits.concat(clinics.filter(c=>c.lat!=null&&!hits.includes(c)&&wanted.every(w=>has(c,w)))).filter(c=>c.skills.includes(L1)).sort((a,b)=>air(from,a)-air(from,b)).slice(0,offline?1:3);
     if(offline){if(cand[0])peri={c:cand[0],total:air(from,cand[0])*111.2}}
     else for(const c of cand){
-      st.textContent='Suche nächstes Perinatalzentrum …';
+      st.textContent='Suche nächstes Zentrum …';
       try{const r=await route(from,c);if(!peri||r.sosi<peri.sosi)peri={c,...r}}catch(e){}
       await pause(1100);
     }
@@ -714,14 +732,14 @@ ${maps==='both'?`<div class="navbox">
   const warn=late?`<div class="alert" role="alert">⚠ Nächstes ÜTZ erst in ${Math.round(first)} min (über 30 min).<br>${alt.length?`Näher, aber NUR RTZ: ${names}<button type="button" id="toalt">Nähere RTZ ansehen</button>`:'Kein näheres RTZ in der Liste.'}${altFailed.length?'<br>Nicht berechnet: '+esc(altFailed.join(', ')):''}<br><small>Bei Lebensgefahr: nächste geeignete Klinik zur Erstversorgung prüfen.</small></div>`
     :utz&&offline&&alt.length?`<div class="alert" role="alert">⚠ Fahrzeit unbekannt, die 30-Minuten-Grenze ist nicht prüfbar. Näher nach Luftlinie, aber NUR RTZ: ${names}<button type="button" id="toalt">Nähere RTZ ansehen</button></div>`:'';
   const altblock=alt.length?`<div class="altblock" id="altblock"><h2>⚠ Nähere Alternative: nur RTZ</h2>${alt.map((r,i)=>card(r,i,true)).join('')}</div>`:'';
-  out.innerHTML=(res.length?'<button id="close"><b>✕</b>Schließen</button>':'')+'<p class="warn hinweis">⚠ Achtung: Aktuell können die Adressen und die tatsächliche Liegendanfahrt abweichen.</p>'+head+warn+(offline&&res.length?'<p><b>⚠ Routenserver nicht erreichbar. Sortiert nur nach Luftlinie, nicht nach Fahrzeit.</b></p>':'')+(failed.length&&!offline?`<p>Ohne Ergebnis: ${esc(failed.join(', '))}</p>`:'')+res.map((r,i)=>card(r,i)).join('')+(res.length>2?`<button id="more">Mehr anzeigen (${res.length-2})</button>`:'')+altblock+(peri?`<h2>Nächstes Perinatalzentrum Level 1</h2>${card(peri,0,false,true)}`:'');
+  out.innerHTML=(res.length?'<button id="close"><b>✕</b>Schließen</button>':'')+'<p class="warn hinweis">⚠ Achtung: Aktuell können die Adressen und die tatsächliche Liegendanfahrt abweichen.</p>'+head+warn+(offline&&res.length?'<p><b>⚠ Routenserver nicht erreichbar. Sortiert nur nach Luftlinie, nicht nach Fahrzeit.</b></p>':'')+(failed.length&&!offline?`<p>Ohne Ergebnis: ${esc(failed.join(', '))}</p>`:'')+res.map((r,i)=>card(r,i)).join('')+(res.length>2?`<button id="more">Mehr anzeigen (${res.length-2})</button>`:'')+altblock+(peri?`<h2>Nächstes ${esc(L1)}</h2>${card(peri,0,false,true)}`:'');
   if($('toalt'))$('toalt').onclick=()=>$('altblock').scrollIntoView({behavior:'smooth'});
   if(res.length>2)$('more').onclick=()=>{out.querySelectorAll('article[hidden]').forEach(a=>a.hidden=false);$('more').remove()};
   if(res.length){$('close').onclick=()=>out.close();out.showModal();out.scrollTop=0}
   st.textContent=failed.length?'Ohne Ergebnis: '+failed.join(', '):'';
   $('go').disabled=$('go5').disabled=false;
 }
-const SYN={birth:{name:'Schwangerschaftsnotfall/Geburt',need:[]},poly:{name:'Polytrauma',need:['ÜTZ']},aorta:{name:'Aortensyndrom',need:['Herzchirurgie','Herzkatheter/HKL']},arrest:{name:'Nicht traumatischer Herz-Kreislaufstillstand',need:['Cardiac Arrest Center']}};
+const SYN={birth:{name:'Schwangerschaftsnotfall/Geburt',need:[]},poly:{name:'Polytrauma',need:['ÜTZ']},aorta:{name:'Aortensyndrom',need:['Herzchirurgie','Herzkatheter/HKL']},arrest:{name:'Nicht traumatischer Herz-Kreislaufstillstand',need:['Cardiac Arrest Center']},burn:{name:'Verbrennungen',need:[]}};
 let syndrome=null;
 const busyNow=()=>$('go').getAttribute('aria-busy')||$('go5').getAttribute('aria-busy');
 function startSyn(y){
@@ -732,7 +750,7 @@ function startSyn(y){
 }
 document.querySelectorAll('.syn').forEach(b=>b.onclick=()=>{
   if(busyNow())return;
-  if(b.dataset.y==='birth')$('birth').showModal();else startSyn(b.dataset.y);
+  if(b.dataset.y==='birth'||b.dataset.y==='burn')$(b.dataset.y).showModal();else startSyn(b.dataset.y);
 });
 const birth=level1=>{
   SYN.birth.need=level1?['Perinatalzentrum Level 1','Gynäkologie','Geburtshilfe']:['Gynäkologie','Geburtshilfe'];
@@ -743,6 +761,15 @@ const birth=level1=>{
 $('birthyes').onclick=()=>birth(true);
 $('birthno').onclick=()=>birth(false);
 $('birthx').onclick=()=>$('birth').close();
+const burn=zentrum=>{
+  SYN.burn.need=[zentrum?'Verbrennungszentrum':'Chirurgie'];
+  SYN.burn.name='Verbrennungen '+(zentrum?'mit Zentrumskriterium':'ohne Zentrumskriterium');
+  SYN.burn.note=(zentrum?'Zentrale Bettenvermittlung für Schwerbrandverletzte. Unbedingt Rücksprache mit der Leitstelle.':'Im Zweifel Rücksprache mit der Leitstelle.')+' Kinder: Die App unterscheidet nicht zwischen Erwachsenen- und Kinderbetten.';
+  $('burn').close();startSyn('burn');
+};
+$('burnyes').onclick=()=>burn(true);
+$('burnno').onclick=()=>burn(false);
+$('burnx').onclick=()=>$('burn').close();
 $('go').onclick=()=>busy('go',3);
 $('go5').onclick=()=>busy('go5',5);
 async function busy(id,max){
@@ -856,9 +883,8 @@ $('lkclose').onclick=()=>$('lk').close();
 $('lksearch').oninput=renderLookup;
 $('cfg').addEventListener('close',()=>$('lock').click());
 // Bei jedem Update: VERSION ändern und NEWS neu schreiben, dann erscheint der Hinweis einmal
-const VERSION='2026-12-27.10',NEWS=[
-  'Aortensyndrom: sucht jetzt Herzchirurgie und Herzkatheter. Gefäß- und Thoraxchirurgie werden je Klinik angezeigt.',
-  'Universitätsklinikum Essen: Herzchirurgie ergänzt.'];
+const VERSION='2026-12-27.11',NEWS=[
+  'Neu bei „Spezielle Krankheitsbilder“: Verbrennungen mit kurzer Abfrage und Hinweis zur zentralen Bettenvermittlung.'];
 $('newslist').innerHTML=NEWS.map(t=>`<li>${esc(t)}</li>`).join('');
 $('newsok').onclick=()=>$('news').close();
 $('news').addEventListener('close',()=>{try{localStorage.setItem('version',VERSION)}catch(e){}});
